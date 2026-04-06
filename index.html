@@ -1,44 +1,100 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>User Registration</title>
+    <title>Toll Payment System</title>
     <style>
-        body { font-family: Arial, sans-serif; }
-        form { margin-bottom: 20px; }
-        .success { color: green; font-weight: bold; }
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .container {
+            width: 400px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+        input[type="submit"] {
+            background-color: #28a745;
+            color: white;
+            border: none;
+        }
+        h2 {
+            text-align: center;
+        }
+        .result {
+            background: #e9ecef;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
     </style>
 </head>
 <body>
-    <h2>User Registration</h2>
-    <form id="registerForm">
-        <label for="fname">First Name:</label><br>
-        <input type="text" id="fname" name="fname" required><br><br>
 
-        <label for="sname">Second Name:</label><br>
-        <input type="text" id="sname" name="sname" required><br><br>
+<div class="container">
+    <h2>Toll Payment Form</h2>
 
-        <label for="email">Email:</label><br>
-        <input type="email" id="email" name="email" required><br><br>
+    <form method="POST">
+        <label>Payment Method:</label>
+        <select name="method" required>
+            <option value="">--Select--</option>
+            <option value="mobile">Mobile</option>
+            <option value="card">Card</option>
+        </select>
 
-        <label for="password">Password:</label><br>
-        <input type="password" id="password" name="password" required><br><br>
+        <label>Car Type:</label>
+        <input type="text" name="carType" required>
 
-        <input type="submit" value="Register">
+        <label>Number Plate:</label>
+        <input type="text" name="plate" required>
+
+        <label>Kilometers:</label>
+        <input type="number" name="km" step="0.1" required>
+
+        <label>Provider / Bank:</label>
+        <input type="text" name="extra" required>
+
+        <input type="submit" value="Submit Payment">
     </form>
 
-    <div id="message"></div>
+    <?php
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    <script>
-        document.getElementById("registerForm").addEventListener("submit", function(event) {
-            event.preventDefault(); // stop page reload
+        $method = $_POST['method'];
+        $carType = $_POST['carType'];
+        $plate = $_POST['plate'];
+        $km = $_POST['km'];
+        $extra = $_POST['extra'];
 
-            const fname = document.getElementById("fname").value;
-            const sname = document.getElementById("sname").value;
+        // Calculate charge
+        if ($method == "mobile") {
+            $charge = ($km * 10) + 100;
+        } elseif ($method == "card") {
+            $base = $km * 15;
+            $charge = $base - ($base * 0.10);
+        } else {
+            $charge = 0;
+        }
 
-            document.getElementById("message").innerHTML =
-                "<p class='success'>Form submitted successfully!</p>" +
-                "<p>Thank you, " + fname + " " + sname + ". Your registration has been received.</p>";
-        });
-    </script>
+        echo "<div class='result'>";
+        echo "<h3>Payment Details</h3>";
+        echo "Method: " . htmlspecialchars($method) . "<br>";
+        echo "Car Type: " . htmlspecialchars($carType) . "<br>";
+        echo "Plate: " . htmlspecialchars($plate) . "<br>";
+        echo "Kilometers: " . htmlspecialchars($km) . "<br>";
+        echo "Provider/Bank: " . htmlspecialchars($extra) . "<br>";
+        echo "<strong>Total Charge: " . number_format($charge, 2) . "</strong>";
+        echo "</div>";
+    }
+    ?>
+</div>
+
 </body>
 </html>
